@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hello Foodies! — The Munching Point</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black: #080808;
+    --deep: #111111;
+    --card: #161616;
+    --border: #222222;
+    --crimson: #C41E3A;
+    --crimson-glow: rgba(196,30,58,0.35);
+    --gold: #F5A623;
+    --gold-light: #FFD166;
+    --cream: #FAF8F2;
+    --muted: #888;
+    --white: #FFFFFF;
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--cream);
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--black); }
+  ::-webkit-scrollbar-thumb { background: var(--crimson); border-radius: 2px; }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 clamp(20px, 5vw, 60px);
+    height: 70px;
+    background: rgba(8,8,8,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    transition: all .3s;
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.6rem;
+    letter-spacing: 2px;
+    background: linear-gradient(135deg, var(--gold), var(--crimson));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    text-decoration: none;
+  }
+  .nav-links { display: flex; gap: 32px; list-style: none; }
+  .nav-links a {
+    color: var(--muted); font-size: .85rem; font-weight: 500;
+    text-decoration: none; letter-spacing: .5px; text-transform: uppercase;
+    transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-cta {
+    background: var(--crimson); color: #fff;
+    border: none; padding: 10px 22px; border-radius: 50px;
+    font-size: .82rem; font-weight: 600; letter-spacing: .5px;
+    cursor: pointer; text-transform: uppercase; transition: all .25s;
+    text-decoration: none; display: inline-block;
+  }
+  .nav-cta:hover { background: #e0243f; transform: translateY(-1px); box-shadow: 0 8px 30px var(--crimson-glow); }
+  .nav-hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 4px; }
+  .nav-hamburger span { width: 24px; height: 2px; background: var(--cream); border-radius: 2px; transition: all .3s; }
+  .mobile-menu {
+    display: none; position: fixed; top: 70px; left: 0; right: 0; z-index: 99;
+    background: rgba(11,11,11,0.97); backdrop-filter: blur(20px);
+    padding: 24px 28px 32px; flex-direction: column; gap: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .mobile-menu.open { display: flex; animation: slideDown .3s ease; }
+  .mobile-menu a {
+    color: var(--cream); font-size: 1rem; font-weight: 500;
+    text-decoration: none; letter-spacing: .5px; text-transform: uppercase;
+    padding: 10px 0; border-bottom: 1px solid var(--border);
+  }
+  .mobile-menu a:last-of-type { border-bottom: none; }
+  .mobile-menu .nav-cta { margin-top: 8px; text-align: center; }
+
+  @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ─── HERO ─── */
+  #hero {
+    min-height: 100svh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+    padding: 100px clamp(20px, 5vw, 80px) 60px;
+    position: relative; overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 70% 60% at 50% 40%, rgba(196,30,58,0.12) 0%, transparent 70%),
+                radial-gradient(ellipse 50% 40% at 80% 70%, rgba(245,166,35,0.07) 0%, transparent 60%);
+  }
+  /* Neon grid lines */
+  .hero-grid {
+    position: absolute; inset: 0; overflow: hidden; opacity: .18;
+    background-image:
+      linear-gradient(rgba(196,30,58,.4) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(196,30,58,.4) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 0%, transparent 70%);
+  }
+
+  /* Floating food emojis */
+  .floaters { position: absolute; inset: 0; pointer-events: none; }
+  .floater {
+    position: absolute; font-size: 2rem; opacity: .12;
+    animation: float linear infinite;
+  }
+  .floater:nth-child(1)  { left:8%;  top:20%; animation-duration: 14s; animation-delay: 0s; }
+  .floater:nth-child(2)  { left:15%; top:60%; animation-duration: 18s; animation-delay: -4s; font-size:1.4rem; }
+  .floater:nth-child(3)  { left:85%; top:25%; animation-duration: 16s; animation-delay: -2s; }
+  .floater:nth-child(4)  { left:90%; top:65%; animation-duration: 20s; animation-delay: -8s; font-size:1.6rem; }
+  .floater:nth-child(5)  { left:50%; top:10%; animation-duration: 22s; animation-delay: -5s; font-size:1.2rem; }
+  .floater:nth-child(6)  { left:3%;  top:80%; animation-duration: 12s; animation-delay: -1s; font-size:1.8rem; }
+  .floater:nth-child(7)  { left:75%; top:85%; animation-duration: 17s; animation-delay: -7s; }
+  .floater:nth-child(8)  { left:30%; top:88%; animation-duration: 19s; animation-delay: -3s; font-size:1.3rem; }
+
+  @keyframes float {
+    0%   { transform: translateY(0)   rotate(0deg);   opacity:.08; }
+    50%  { transform: translateY(-30px) rotate(10deg); opacity:.18; }
+    100% { transform: translateY(0)   rotate(0deg);   opacity:.08; }
+  }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(245,166,35,.08); border: 1px solid rgba(245,166,35,.25);
+    border-radius: 50px; padding: 6px 18px;
+    font-size: .75rem; font-weight: 600; letter-spacing: 1.5px;
+    text-transform: uppercase; color: var(--gold);
+    margin-bottom: 28px; position: relative; z-index: 1;
+    animation: fadeUp .8s ease both;
+  }
+  .badge-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--gold);
+    animation: pulse 2s ease infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.4)} }
+
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(3.8rem, 12vw, 9rem);
+    line-height: .92;
+    letter-spacing: 2px;
+    position: relative; z-index: 1;
+    animation: fadeUp .8s .15s ease both;
+  }
+  .hero-title .line-red {
+    display: block;
+    background: linear-gradient(135deg, #fff 0%, #f0e0e0 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    text-shadow: none;
+  }
+  .hero-title .line-glow {
+    display: block;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--crimson) 60%, #ff6b35 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 0 40px rgba(245,166,35,.5));
+  }
+
+  .hero-sub {
+    font-size: clamp(.9rem, 2vw, 1.15rem);
+    color: var(--muted); max-width: 520px;
+    line-height: 1.7; margin: 24px auto 0;
+    position: relative; z-index: 1;
+    animation: fadeUp .8s .3s ease both;
+  }
+
+  .hero-actions {
+    display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;
+    margin-top: 40px; position: relative; z-index: 1;
+    animation: fadeUp .8s .45s ease both;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--crimson), #a01830);
+    color: #fff; border: none; padding: 16px 36px;
+    border-radius: 50px; font-size: .9rem; font-weight: 600;
+    cursor: pointer; letter-spacing: .5px;
+    transition: all .25s; text-decoration: none; display: inline-block;
+    box-shadow: 0 0 30px var(--crimson-glow);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 50px var(--crimson-glow); filter: brightness(1.1); }
+  .btn-ghost {
+    background: transparent; color: var(--cream);
+    border: 1px solid var(--border); padding: 16px 36px;
+    border-radius: 50px; font-size: .9rem; font-weight: 500;
+    cursor: pointer; letter-spacing: .5px;
+    transition: all .25s; text-decoration: none; display: inline-block;
+  }
+  .btn-ghost:hover { border-color: var(--gold); color: var(--gold); transform: translateY(-2px); }
+
+  .hero-stats {
+    display: flex; gap: clamp(24px,5vw,60px); justify-content: center; flex-wrap: wrap;
+    margin-top: 60px; position: relative; z-index: 1;
+    animation: fadeUp .8s .6s ease both;
+    padding-top: 40px;
+    border-top: 1px solid var(--border);
+    width: 100%; max-width: 600px; margin-left: auto; margin-right: auto;
+  }
+  .stat { text-align: center; }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2rem, 5vw, 2.8rem); letter-spacing: 1px;
+    background: linear-gradient(135deg, var(--gold), var(--crimson));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .stat-label { font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ─── SECTION BASE ─── */
+  section { padding: clamp(60px, 10vw, 120px) clamp(20px, 5vw, 80px); }
+  .section-label {
+    display: inline-block;
+    font-size: .7rem; font-weight: 700; letter-spacing: 2.5px;
+    text-transform: uppercase; color: var(--crimson);
+    margin-bottom: 12px;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.4rem, 6vw, 4.5rem);
+    line-height: 1; letter-spacing: 1px;
+    color: var(--cream);
+  }
+  .section-title span { color: var(--gold); }
+  .section-desc {
+    color: var(--muted); font-size: clamp(.85rem, 1.5vw, 1rem);
+    line-height: 1.7; max-width: 500px; margin-top: 12px;
+  }
+
+  /* ─── MARQUEE ─── */
+  .marquee-wrap {
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    overflow: hidden; padding: 16px 0; background: var(--deep);
+  }
+  .marquee-track {
+    display: flex; gap: 0; white-space: nowrap;
+    animation: marquee 20s linear infinite;
+  }
+  .marquee-item {
+    display: inline-flex; align-items: center; gap: 12px;
+    padding: 0 28px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.3rem; letter-spacing: 2px; color: var(--muted);
+  }
+  .marquee-item .dot { color: var(--crimson); font-size: 1.8rem; line-height: 0; }
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* ─── MENU ─── */
+  #menu { background: var(--black); }
+  .menu-header { text-align: center; margin-bottom: clamp(40px, 6vw, 70px); }
+  .menu-header .section-desc { margin: 12px auto 0; }
+
+  .menu-tabs {
+    display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
+    margin-bottom: 48px;
+  }
+  .tab {
+    padding: 10px 22px; border-radius: 50px;
+    border: 1px solid var(--border); background: transparent;
+    color: var(--muted); font-size: .82rem; font-weight: 600;
+    letter-spacing: .5px; text-transform: uppercase; cursor: pointer;
+    transition: all .25s;
+  }
+  .tab:hover { border-color: var(--gold); color: var(--gold); }
+  .tab.active {
+    background: var(--crimson); border-color: var(--crimson);
+    color: #fff; box-shadow: 0 4px 20px var(--crimson-glow);
+  }
+
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    gap: 16px; max-width: 1200px; margin: 0 auto;
+  }
+
+  .menu-cat { display: none; }
+  .menu-cat.active { display: contents; }
+
+  .menu-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    transition: all .3s; cursor: pointer; position: relative; overflow: hidden;
+  }
+  .menu-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, var(--crimson-glow), transparent);
+    opacity: 0; transition: opacity .3s;
+  }
+  .menu-card:hover { border-color: var(--crimson); transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,0,0,.4); }
+  .menu-card:hover::before { opacity: 1; }
+  .menu-card-info { position: relative; z-index: 1; }
+  .menu-card-emoji { font-size: 2rem; display: block; margin-bottom: 8px; }
+  .menu-card-name { font-weight: 600; font-size: .95rem; color: var(--cream); margin-bottom: 4px; }
+  .menu-card-desc { font-size: .78rem; color: var(--muted); line-height: 1.5; }
+  .menu-card-right { text-align: right; flex-shrink: 0; position: relative; z-index: 1; }
+  .menu-card-price {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem; color: var(--gold); letter-spacing: 1px;
+    display: block; margin-bottom: 8px;
+  }
+  .add-btn {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: var(--crimson); border: none; color: #fff;
+    font-size: 1.2rem; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all .2s; margin-left: auto;
+  }
+  .add-btn:hover { background: #e0243f; transform: scale(1.1); }
+
+  /* ─── HOW IT WORKS ─── */
+  #how { background: var(--deep); }
+  .how-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 2px; margin-top: 60px; border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .how-card {
+    padding: 36px 28px; background: var(--card); position: relative;
+    transition: background .3s;
+  }
+  .how-card:hover { background: #1c1c1c; }
+  .how-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 4rem; color: rgba(255,255,255,.04);
+    position: absolute; top: 16px; right: 20px; line-height: 1;
+  }
+  .how-icon {
+    width: 52px; height: 52px; border-radius: 14px;
+    background: linear-gradient(135deg, var(--crimson), #a01830);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem; margin-bottom: 20px;
+    box-shadow: 0 8px 24px var(--crimson-glow);
+  }
+  .how-card h3 { font-size: 1rem; font-weight: 600; margin-bottom: 8px; color: var(--cream); }
+  .how-card p { font-size: .82rem; color: var(--muted); line-height: 1.6; }
+
+  /* ─── ORDER SECTION ─── */
+  #order { background: var(--black); }
+  .order-wrapper {
+    max-width: 900px; margin: 0 auto;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 24px; overflow: hidden;
+  }
+  .order-top {
+    padding: clamp(32px,5vw,56px);
+    background: linear-gradient(135deg, rgba(196,30,58,.12), rgba(245,166,35,.06));
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+  }
+  .order-top .section-title { font-size: clamp(2rem, 5vw, 3.2rem); }
+  .order-form { padding: clamp(32px, 5vw, 56px); }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  @media (max-width: 540px) { .form-row { grid-template-columns: 1fr; } }
+
+  .form-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+  .form-group label { font-size: .78rem; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: var(--muted); }
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    background: var(--deep); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 14px 16px;
+    color: var(--cream); font-size: .92rem; font-family: 'Inter', sans-serif;
+    transition: border-color .2s, box-shadow .2s;
+    outline: none; width: 100%;
+  }
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    border-color: var(--crimson);
+    box-shadow: 0 0 0 3px var(--crimson-glow);
+  }
+  .form-group select option { background: var(--deep); }
+  .form-group textarea { resize: vertical; min-height: 100px; }
+
+  /* Cart preview */
+  .cart-preview {
+    background: var(--deep); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 20px;
+    margin-bottom: 20px; min-height: 80px;
+  }
+  .cart-preview h4 { font-size: .78rem; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+  .cart-empty { color: var(--muted); font-size: .85rem; text-align: center; padding: 10px 0; }
+  .cart-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 0; border-bottom: 1px solid var(--border); font-size: .88rem;
+  }
+  .cart-item:last-child { border-bottom: none; }
+  .cart-item-name { color: var(--cream); }
+  .cart-item-price { color: var(--gold); font-weight: 600; }
+  .cart-item-remove { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 1rem; padding: 0 4px; transition: color .2s; }
+  .cart-item-remove:hover { color: var(--crimson); }
+  .cart-total { display: flex; justify-content: space-between; padding-top: 10px; font-weight: 700; font-size: .95rem; margin-top: 6px; }
+  .cart-total span:last-child { color: var(--gold); }
+
+  .whatsapp-btn {
+    width: 100%; padding: 18px;
+    background: linear-gradient(135deg, #25D366, #128C7E);
+    border: none; border-radius: 50px;
+    color: #fff; font-size: 1rem; font-weight: 700;
+    letter-spacing: .5px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    transition: all .25s;
+    box-shadow: 0 8px 30px rgba(37,211,102,.25);
+  }
+  .whatsapp-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 40px rgba(37,211,102,.35); filter: brightness(1.05); }
+  .whatsapp-btn svg { width: 22px; height: 22px; fill: #fff; flex-shrink: 0; }
+
+  /* ─── LOCATION ─── */
+  #location { background: var(--deep); }
+  .location-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; max-width: 1000px; margin: 0 auto; }
+  @media (max-width: 700px) { .location-grid { grid-template-columns: 1fr; } }
+  .location-info { display: flex; flex-direction: column; gap: 20px; }
+  .loc-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 20px;
+    display: flex; gap: 14px; align-items: flex-start;
+    transition: border-color .2s;
+  }
+  .loc-card:hover { border-color: var(--crimson); }
+  .loc-icon {
+    width: 42px; height: 42px; border-radius: 10px; flex-shrink: 0;
+    background: linear-gradient(135deg, var(--crimson), #a01830);
+    display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+  }
+  .loc-card h4 { font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); margin-bottom: 4px; }
+  .loc-card p { font-size: .9rem; color: var(--cream); line-height: 1.5; }
+  .loc-card a { color: var(--gold); text-decoration: none; }
+  .loc-card a:hover { text-decoration: underline; }
+  .map-box {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); overflow: hidden; height: 320px;
+    display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 14px;
+    position: relative;
+  }
+  .map-placeholder {
+    font-size: 3rem; display: block; margin-bottom: 8px;
+  }
+  .map-box p { font-size: .85rem; color: var(--muted); text-align: center; }
+  .map-btn {
+    background: var(--crimson); color: #fff; border: none;
+    padding: 12px 26px; border-radius: 50px; font-size: .85rem;
+    font-weight: 600; cursor: pointer; transition: all .2s; text-decoration: none; display: inline-block;
+  }
+  .map-btn:hover { background: #e0243f; transform: translateY(-1px); }
+
+  /* ─── FOOTER ─── */
+  footer {
+    background: var(--black); border-top: 1px solid var(--border);
+    padding: 40px clamp(20px, 5vw, 80px);
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: gap;
+    gap: 20px;
+  }
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif; font-size: 1.4rem; letter-spacing: 2px;
+    background: linear-gradient(135deg, var(--gold), var(--crimson));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .footer-copy { font-size: .78rem; color: var(--muted); }
+  .social-links { display: flex; gap: 14px; }
+  .social-link {
+    width: 38px; height: 38px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--card);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--muted); text-decoration: none; font-size: 1rem;
+    transition: all .2s;
+  }
+  .social-link:hover { border-color: var(--gold); color: var(--gold); transform: translateY(-2px); }
+
+  /* ─── TOAST ─── */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px; z-index: 999;
+    background: var(--card); border: 1px solid var(--crimson);
+    border-radius: var(--radius-sm); padding: 14px 20px;
+    color: var(--cream); font-size: .88rem; font-weight: 500;
+    box-shadow: 0 8px 30px rgba(0,0,0,.5);
+    transform: translateY(80px); opacity: 0;
+    transition: all .35s cubic-bezier(.34,1.56,.64,1);
+    max-width: 280px;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 768px) {
+    .nav-links, .nav-cta { display: none; }
+    .nav-hamburger { display: flex; }
+  }
+  @media (max-width: 480px) {
+    .hero-actions { flex-direction: column; align-items: center; }
+    .btn-primary, .btn-ghost { width: 100%; max-width: 280px; text-align: center; }
+  }
+
+  /* reveal on scroll */
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a class="nav-logo" href="#hero">Hello Foodies!</a>
+  <ul class="nav-links">
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#how">How it Works</a></li>
+    <li><a href="#order">Order</a></li>
+    <li><a href="#location">Location</a></li>
+  </ul>
+  <a class="nav-cta" href="#order">Order Now</a>
+  <div class="nav-hamburger" id="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#menu" onclick="closeMenu()">Menu</a>
+  <a href="#how" onclick="closeMenu()">How it Works</a>
+  <a href="#order" onclick="closeMenu()">Order</a>
+  <a href="#location" onclick="closeMenu()">Location</a>
+  <a class="nav-cta" href="#order" onclick="closeMenu()">Order Now</a>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="floaters">
+    <span class="floater">🍕</span>
+    <span class="floater">🍔</span>
+    <span class="floater">🥟</span>
+    <span class="floater">🍟</span>
+    <span class="floater">🫕</span>
+    <span class="floater">🌮</span>
+    <span class="floater">🍗</span>
+    <span class="floater">🥗</span>
+  </div>
+
+  <div class="hero-badge">
+    <div class="badge-dot"></div>
+    Now Open · Sadar Hyderabad
+  </div>
+
+  <h1 class="hero-title">
+    <span class="line-red">Hello</span>
+    <span class="line-glow">Foodies!</span>
+  </h1>
+  <p class="hero-sub">The Munching Point — Hyderabad's most loved street-food destination. Momos, Bhel Puri, Pizza, Memoni Chaats & Giant Zingers at unbeatable prices.</p>
+
+  <div class="hero-actions">
+    <a class="btn-primary" href="#menu">Explore Menu</a>
+    <a class="btn-ghost" href="#order">Order on WhatsApp</a>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">5K+</div><div class="stat-label">Happy Customers</div></div>
+    <div class="stat"><div class="stat-num">25+</div><div class="stat-label">Menu Items</div></div>
+    <div class="stat"><div class="stat-num">Rs.300</div><div class="stat-label">Starting Price</div></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track" id="marqueeTrack">
+    <!-- duplicated for seamless loop -->
+    <span class="marquee-item">Momos <span class="dot">·</span></span>
+    <span class="marquee-item">Bhel Puri <span class="dot">·</span></span>
+    <span class="marquee-item">Zinger Burger <span class="dot">·</span></span>
+    <span class="marquee-item">Memoni Chaat <span class="dot">·</span></span>
+    <span class="marquee-item">Club Sandwich <span class="dot">·</span></span>
+    <span class="marquee-item">Chicken Broast <span class="dot">·</span></span>
+    <span class="marquee-item">Pizza Cone <span class="dot">·</span></span>
+    <span class="marquee-item">Crispy Fries <span class="dot">·</span></span>
+    <span class="marquee-item">Momos <span class="dot">·</span></span>
+    <span class="marquee-item">Bhel Puri <span class="dot">·</span></span>
+    <span class="marquee-item">Zinger Burger <span class="dot">·</span></span>
+    <span class="marquee-item">Memoni Chaat <span class="dot">·</span></span>
+    <span class="marquee-item">Club Sandwich <span class="dot">·</span></span>
+    <span class="marquee-item">Chicken Broast <span class="dot">·</span></span>
+    <span class="marquee-item">Pizza Cone <span class="dot">·</span></span>
+    <span class="marquee-item">Crispy Fries <span class="dot">·</span></span>
+  </div>
+</div>
+
+<!-- MENU -->
+<section id="menu">
+  <div class="menu-header reveal">
+    <div class="section-label">Our Menu</div>
+    <h2 class="section-title">What's <span>Munching</span> Today?</h2>
+    <p class="section-desc">Every item crafted with love and the finest ingredients. Tap any item to add it to your order.</p>
+  </div>
+
+  <div class="menu-tabs reveal">
+    <button class="tab active" onclick="switchTab('all',this)">All</button>
+    <button class="tab" onclick="switchTab('fried',this)">🍗 Fried Chicken</button>
+    <button class="tab" onclick="switchTab('burgers',this)">🍔 Burgers</button>
+    <button class="tab" onclick="switchTab('sandwich',this)">🥪 Sandwiches</button>
+    <button class="tab" onclick="switchTab('indian',this)">🫕 Indian & Chaat</button>
+    <button class="tab" onclick="switchTab('pizza',this)">🍕 Pizza</button>
+  </div>
+
+  <div class="menu-grid" id="menuGrid">
+    <!-- Fried Chicken -->
+    <div class="menu-cat active" data-cat="fried">
+      <div class="menu-card reveal" onclick="addToCart('Chicken Quarter Broast',500)">
+        <div class="menu-card-info"><span class="menu-card-emoji">🍗</span><div class="menu-card-name">Chicken Quarter Broast</div><div class="menu-card-desc">Crispy golden broast, perfectly spiced</div></div>
+        <div class="menu-card-right"><span class="menu-card-price">Rs.500</span><button class="add-btn" onclick="addToCart('Chicken Quarter Broast',500);event.stopPropagation()">+</button></div>
+      </div>
+      <div class="menu-card reveal" onclick="addToCart('Mayo Broast',550)">
+        <div class="menu-card-info"><span class="menu-card-emoji">🍗</span><div class="menu-card-name">Mayo Broast</div><div class="menu-card-desc">Tender broast with signature mayo dip</div></div>
+        <div class="menu-card-right"><span class="menu-card-price">Rs.550</span><button class="add-btn" onclick="addToCart('Mayo Broast',550);event.stopPropagation()">+</button></div>
+      </div>
+      <div class="menu-card reveal" onclick="addToCart('Masala Broast',500)">
+        <div class="menu-card-info"><span class="menu-card-emoji">🌶️</span><div class="menu-card-name">Masala Broast</div><div class="menu-card-desc">Fiery masala-coated crispy chicken</div></div>
+        <div class="menu-card-right"><span class="menu-card-price">Rs.500</span><button class="add-btn" onclick="addToCart('Masala Broast',500);event.stopPropagation()">+</button></div>
+      </div>
+      <div class="menu-card reveal" onclick="addToCart('Special Broast',600)">
+        <div class="menu-card-info"><span class="menu-card-emoji">⭐</span><div class="menu-card-name">Special Broast</div><div class="menu-card-desc">Chef's secret recipe — our bestseller</div></div>
+        <div class="menu-card-right"><span class="menu-card-price">Rs.600</span><button class="add-btn" onclick="addToCart('Special Broast',600);event.stopPropagation()">+</button></div>
+      </div>
+    </div>
+    <!-- Burgers -->
+    <div class="menu-cat" data-cat="burgers">
+      <div class="menu-card reveal" onclick="addToCart('Special QFC Zinger Burger',350)">
+        <div class="menu-card-info"><span class="menu-card-emoji">🍔</span><div class="menu-card-name">Special QFC Zinger Burger</div><div class="menu-card-desc">Crunchy zinger with secret QFC sauce</div></div>
+        <div class="menu-card-right"><span class="menu-card-price">Rs.350</span><button class="add-btn" onclick="addToCart('Special QFC Zinger Burger',350);event.stopPropagation()">+</button></div>
+      </div>
+      <div class="menu-card reveal" onclick="addToCart('Zinger Burger with Cheese',400)">
+        <div class="menu-card-info"><span class="menu-card-emoji">🧀</span><div class="menu-card-name">Zinger Burger with Cheese</div><div class="menu-card-desc">Double cheese melt over crispy zinger</div></div>
+        <div class="menu-card-right"><span class="menu-card-price">Rs.400</span><button class="add-btn" onclick="addToCart('Zinger Burger with Cheese',400);event.stopPropagation()">+</button></div>
+      </div>
+      <div class="menu-card reveal" onclick="addToCart('Creamy Zinger Burger',400)">
+        <div class="menu-card-info"><span class="menu-card-emoji">🍔</span><div class="menu-card-name">Creamy Zinger Burger</div><div class="menu-card-desc">Rich creamy sauce with juicy zinger</div></div>
+        <div class="menu-card-right"><span class="menu-card-price">Rs.400</span><button class="add-btn" onclick="addToCart('Creamy Zinger Burger',400);event.stopPropagation()">+</button></div>
+      </div>
+      <div class="menu-card reveal" onclick="addToCart('Chicken Patty Burger',300)">
+        <div class="menu-card-info"><span class="menu-card-emoji">🍔</span><div class="menu-card-name">Chicken Patty Burger</div><div class="menu-card-desc">Classic juicy chicken patty burger</div></div>
+        <div class="menu-card-right"><span class="menu-card-price">Rs.300</span><button class="add-btn" onclick="addToCart('Chicken Patty Burger',300);event.stopPropagation()">+</button></div>
+      </div>
+      <div class="menu-card reveal" onclick="addToCart('Mighty Burger',600)">
+        <div class="menu-card-info"><span class="menu-card-emoji">💪</span><div class="menu-card-name">Mighty Burger</div><div class="menu-card-desc">Double patty loaded tower burger</div></div>
+        <div class="menu-card-right"><span class="menu-card-price">Rs.600</span><button class="add-btn" onclick="addToCart('Mighty Burger',600);event.stopPropagation()">+</button></div>
+      </div>
+      <div class="menu-card reveal" onclick="addToCart('Pizza Zinger',500)">
+        <div class="menu-card-info"><span class="menu-card-emoji">🍕</span><div class="menu-card-name">Pizza Zinger</div><div class="menu-card-desc">Pizza sauce meets the perfect zinger</div></div>
+        <div class="menu-card-right"><span class="menu-card-price">Rs.500</span><button class="add-btn" onclick="addToCart('Pizza Zinger',500);event.stopPropagation()">+</button></div>
+      </div>
+    </div>
+    <!-- Sandwich -->
+    <div class="menu-cat" data-cat="sandwich">
+      <div class="menu-card reveal" onclick="addToCart('Club Sandwich',400)">
+        <div class="menu-card-info"><span class="menu-card-emoji">🥪</span><div class="menu-card-name">Club Sandwich</div><div class="menu-card-desc">Classic triple-decker toasted perfection</div></div>
+        <div class="menu-card-right"><span class="menu-card-price">Rs.400</span><button class="add-btn" onclick="addToCart('Club Sandwich',400);event.stopPropagation()">+</button></div>
+      </div>
+      <div class="menu-card reveal" onclick="addToCart('Malai Club Sandwich',450)">
+        <div class="menu-card-info"><span class="menu-card-emoji">🤍</span><div class="menu-card-name">Malai Club Sandwich</div><div class="menu-card-desc">Creamy malai spread on toasted club</div></div>
+        <div class="menu-card-right"><span class="menu-card-price">Rs.450</span><button class="add-btn" onclick="addToCart('Malai Club Sandwich',450);event.stopPropagation()">+</button></div>
+      </div>
+      <div class="menu-card reveal" onclick="addToCart('Bar B.Q Club Sandwich',430)">
+        <div class="menu-card-info"><span class="menu-card-emoji">🔥</span><div class="menu-card-name">Bar B.Q Club Sandwich</div><div class="menu-card-desc">Smoky BBQ sauce with tender chicken</div></div>
+        <div class="menu-card-right"><span class="menu-card-price">Rs.430</span><button class="add-btn" onclick="addToCart('Bar B.Q Club Sandwich',430);event.stopPropagation()">+</button></div>
+      </div>
+      <div class="menu-card reveal" onclick="addToCart('Crunchy Club Sandwich',380)">
+        <div class="menu-card-info"><span class="menu-card-emoji">🥪</span><div class="menu-card-name">Crunchy Club Sandwich</div><div class="menu-card-desc">Extra crunchy with fresh veggies</div></div>
+        <div class="menu-card-right"><span class="menu-card-price">Rs.380</span><button class="add-btn" onclick="addToCart('Crunchy Club Sandwich',380);event.stopPropagation()">+</button></div>
+      </div>
+      <div class="menu-card reveal" onclick="addToCart('Bihari Club Sandwich',430)">
+        <div class="menu-card-info"><span class="menu-card-emoji">🌿</span><div class="menu-card-name">Bihari Club Sandwich</div><div class="menu-card-desc">Spiced Bihari-style kebab in toasted bread</div></div>
+        <div class="menu-card-right"><span class="menu-card-price">Rs.430</span><button class="add-btn" onclick="addToCart('Bihari Club Sandwich',430);event.stopPropagation()">+</button></div>
+      </div>
+    </div>
+    <!-- Indian & Chaat -->
+    <div class="menu-cat" data-cat="indian">
+      <div class="menu-card reveal" onclick="addToCart('Steamed Momos (6 pcs)',280)">
+        <div class="menu-card-info"><span class="menu-card-emoji">🥟</span><div class="menu-card-name">Steamed Momos</div><div class="menu-card-desc">Soft steamed dumplings with chilli dip (6 pcs)</div></div>
+        <div class="menu-card-right"><span class="menu-card-price">Rs.280</span><button class="add-btn" onclick="addToCart('Steamed Momos',280);event.stopPropagation()">+</button></div>
+      </div>
+      <div class="menu-card reveal" onclick="addToCart('Fried Momos (6 pcs)',320)">
+        <div class="menu-card-info"><span class="menu-card-emoji">🥟</span><div class="menu-card-name">Fried Momos</div><div class="menu-card-desc">Crispy fried dumplings — addictive! (6 pcs)</div></div>
+        <div class="menu-card-right"><span class="menu-card-price">Rs.320</span><button class="add-btn" onclick="addToCart('Fried Momos',320);event.stopPropagation()">+</button></div>
+      </div>
+      <div class="menu-card reveal" onclick="addToCart('Bhel Puri',200)">
+        <div class="menu-card-info"><span class="menu-card-emoji">🫕</span><div class="menu-card-name">Bhel Puri</div><div class="menu-card-desc">Mumbai-style tangy & crunchy chaat</div></div>
+        <div class="menu-card-right"><span class="menu-card-price">Rs.200</span><button class="add-btn" onclick="addToCart('Bhel Puri',200);event.stopPropagation()">+</button></div>
+      </div>
+      <div class="menu-card reveal" onclick="addToCart('Memoni Chaat',250)">
+        <div class="menu-card-info"><span class="menu-card-emoji">🌶️</span><div class="menu-card-name">Memoni Special Chaat</div><div class="menu-card-desc">Traditional Memoni flavors, bold & spicy</div></div>
+        <div class="menu-card-right"><span class="menu-card-price">Rs.250</span><button class="add-btn" onclick="addToCart('Memoni Chaat',250);event.stopPropagation()">+</button></div>
+      </div>
+      <div class="menu-card reveal" onclick="addToCart('Dahi Puri',220)">
+        <div class="menu-card-info"><span class="menu-card-emoji">🫙</span><div class="menu-card-name">Dahi Puri</div><div class="menu-card-desc">Cool yoghurt & sweet tamarind puri</div></div>
+        <div class="menu-card-right"><span class="menu-card-price">Rs.220</span><button class="add-btn" onclick="addToCart('Dahi Puri',220);event.stopPropagation()">+</button></div>
+      </div>
+    </div>
+    <!-- Pizza -->
+    <div class="menu-cat" data-cat="pizza">
+      <div class="menu-card reveal" onclick="addToCart('Foodies Special Pizza (Small)',550)">
+        <div class="menu-card-info"><span class="menu-card-emoji">🍕</span><div class="menu-card-name">Foodies Special Pizza</div><div class="menu-card-desc">Loaded toppings on crispy thin crust — Small</div></div>
+        <div class="menu-card-right"><span class="menu-card-price">Rs.550</span><button class="add-btn" onclick="addToCart('Foodies Special Pizza (S)',550);event.stopPropagation()">+</button></div>
+      </div>
+      <div class="menu-card reveal" onclick="addToCart('Foodies Special Pizza (Medium)',850)">
+        <div class="menu-card-info"><span class="menu-card-emoji">🍕</span><div class="menu-card-name">Foodies Special Pizza</div><div class="menu-card-desc">Loaded toppings on crispy thin crust — Medium</div></div>
+        <div class="menu-card-right"><span class="menu-card-price">Rs.850</span><button class="add-btn" onclick="addToCart('Foodies Special Pizza (M)',850);event.stopPropagation()">+</button></div>
+      </div>
+      <div class="menu-card reveal" onclick="addToCart('Pizza Cone',300)">
+        <div class="menu-card-info"><span class="menu-card-emoji">🍦</span><div class="menu-card-name">Pizza Cone</div><div class="menu-card-desc">Unique cone-shaped pizza — our signature!</div></div>
+        <div class="menu-card-right"><span class="menu-card-price">Rs.300</span><button class="add-btn" onclick="addToCart('Pizza Cone',300);event.stopPropagation()">+</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div style="max-width:900px;margin:0 auto;text-align:center" class="reveal">
+    <div class="section-label">Super Easy</div>
+    <h2 class="section-title">Order in <span>3 Steps</span></h2>
+    <p class="section-desc" style="margin:12px auto 0">No app needed. Just pick, click, and your food is on the way.</p>
+  </div>
+  <div class="how-grid reveal" style="max-width:900px;margin:0 auto">
+    <div class="how-card">
+      <div class="how-num">01</div>
+      <div class="how-icon">🍽️</div>
+      <h3>Browse the Menu</h3>
+      <p>Explore our full menu above and add your favourite items to the cart.</p>
+    </div>
+    <div class="how-card">
+      <div class="how-num">02</div>
+      <div class="how-icon">📋</div>
+      <h3>Fill Your Details</h3>
+      <p>Enter your name, address, and any special requests in the order form.</p>
+    </div>
+    <div class="how-card">
+      <div class="how-num">03</div>
+      <div class="how-icon">💬</div>
+      <h3>Send on WhatsApp</h3>
+      <p>Hit the WhatsApp button — your order lands straight in our chat. We confirm within minutes!</p>
+    </div>
+  </div>
+</section>
+
+<!-- ORDER -->
+<section id="order" style="background:var(--black)">
+  <div class="order-wrapper reveal">
+    <div class="order-top">
+      <div class="section-label">Place Your Order</div>
+      <h2 class="section-title">Order <span>Now</span></h2>
+      <p style="color:var(--muted);font-size:.9rem;margin-top:10px">Your order goes directly to our WhatsApp — fast & easy</p>
+    </div>
+    <div class="order-form">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Your Name</label>
+          <input type="text" id="custName" placeholder="e.g. Ali Khan" />
+        </div>
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input type="tel" id="custPhone" placeholder="e.g. 0312-0000000" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Delivery Address</label>
+        <input type="text" id="custAddress" placeholder="Street, Area, Hyderabad" />
+      </div>
+      <div class="form-group">
+        <label>Add Items from Menu or Select Here</label>
+        <select id="quickAdd" onchange="quickAddItem()">
+          <option value="">— Select a menu item —</option>
+          <optgroup label="🍗 Fried Chicken">
+            <option value="Chicken Quarter Broast|500">Chicken Quarter Broast — Rs.500</option>
+            <option value="Mayo Broast|550">Mayo Broast — Rs.550</option>
+            <option value="Masala Broast|500">Masala Broast — Rs.500</option>
+            <option value="Special Broast|600">Special Broast — Rs.600</option>
+          </optgroup>
+          <optgroup label="🍔 Burgers">
+            <option value="Special QFC Zinger Burger|350">Special QFC Zinger Burger — Rs.350</option>
+            <option value="Zinger Burger with Cheese|400">Zinger Burger with Cheese — Rs.400</option>
+            <option value="Creamy Zinger Burger|400">Creamy Zinger Burger — Rs.400</option>
+            <option value="Chicken Patty Burger|300">Chicken Patty Burger — Rs.300</option>
+            <option value="Mighty Burger|600">Mighty Burger — Rs.600</option>
+            <option value="Pizza Zinger|500">Pizza Zinger — Rs.500</option>
+          </optgroup>
+          <optgroup label="🥪 Sandwiches">
+            <option value="Club Sandwich|400">Club Sandwich — Rs.400</option>
+            <option value="Malai Club Sandwich|450">Malai Club Sandwich — Rs.450</option>
+            <option value="Bar B.Q Club Sandwich|430">Bar B.Q Club Sandwich — Rs.430</option>
+            <option value="Crunchy Club Sandwich|380">Crunchy Club Sandwich — Rs.380</option>
+            <option value="Bihari Club Sandwich|430">Bihari Club Sandwich — Rs.430</option>
+          </optgroup>
+          <optgroup label="🫕 Indian & Chaat">
+            <option value="Steamed Momos|280">Steamed Momos — Rs.280</option>
+            <option value="Fried Momos|320">Fried Momos — Rs.320</option>
+            <option value="Bhel Puri|200">Bhel Puri — Rs.200</option>
+            <option value="Memoni Chaat|250">Memoni Chaat — Rs.250</option>
+            <option value="Dahi Puri|220">Dahi Puri — Rs.220</option>
+          </optgroup>
+          <optgroup label="🍕 Pizza">
+            <option value="Foodies Special Pizza (S)|550">Special Pizza Small — Rs.550</option>
+            <option value="Foodies Special Pizza (M)|850">Special Pizza Medium — Rs.850</option>
+            <option value="Pizza Cone|300">Pizza Cone — Rs.300</option>
+          </optgroup>
+        </select>
+      </div>
+
+      <!-- Cart -->
+      <div class="cart-preview" id="cartPreview">
+        <h4>Your Order</h4>
+        <div id="cartItems"><p class="cart-empty">No items yet — browse the menu or select above</p></div>
+        <div id="cartTotalRow" style="display:none" class="cart-total">
+          <span>Total</span><span id="cartTotal">Rs.0</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Special Instructions (optional)</label>
+        <textarea id="custNote" placeholder="Extra spicy? No onions? Let us know..."></textarea>
+      </div>
+
+      <button class="whatsapp-btn" onclick="sendToWhatsApp()">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Send Order on WhatsApp
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- LOCATION -->
+<section id="location">
+  <div class="reveal" style="text-align:center;max-width:700px;margin:0 auto 50px">
+    <div class="section-label">Find Us</div>
+    <h2 class="section-title">Visit <span>The Stall</span></h2>
+    <p class="section-desc" style="margin:12px auto 0">Come enjoy the atmosphere or call for home delivery!</p>
+  </div>
+  <div class="location-grid reveal">
+    <div class="location-info">
+      <div class="loc-card">
+        <div class="loc-icon">📍</div>
+        <div>
+          <h4>Address</h4>
+          <p>Shop No. 18, Al Shifa Plaza<br>Sadar, Hyderabad, Sindh</p>
+        </div>
+      </div>
+      <div class="loc-card">
+        <div class="loc-icon">📞</div>
+        <div>
+          <h4>Home Delivery</h4>
+          <p><a href="tel:03122559507">0312-2559507</a></p>
+        </div>
+      </div>
+      <div class="loc-card">
+        <div class="loc-icon">🕐</div>
+        <div>
+          <h4>Hours</h4>
+          <p>Mon – Sun: 12:00 PM – 1:00 AM</p>
+        </div>
+      </div>
+      <div class="loc-card">
+        <div class="loc-icon">💬</div>
+        <div>
+          <h4>WhatsApp Orders</h4>
+          <p><a href="https://wa.me/923122559507" target="_blank">Chat with us on WhatsApp</a></p>
+        </div>
+      </div>
+    </div>
+    <div class="map-box">
+      <span class="map-placeholder">🗺️</span>
+      <p>Shop No. 18, Al Shifa Plaza<br>Sadar, Hyderabad</p>
+      <a class="map-btn" href="https://www.google.com/maps/search/Al+Shifa+Plaza+Sadar+Hyderabad" target="_blank">Open in Maps</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Hello Foodies!</div>
+  <div class="footer-copy">© 2025 Hello Foodies · The Munching Point · Hyderabad</div>
+  <div class="social-links">
+    <a class="social-link" href="https://www.tiktok.com" target="_blank" title="TikTok">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 00-.79-.05 6.34 6.34 0 00-6.34 6.34 6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.33-6.34V8.69a8.27 8.27 0 004.84 1.55V6.78a4.85 4.85 0 01-1.07-.09z"/></svg>
+    </a>
+    <a class="social-link" href="https://www.instagram.com" target="_blank" title="Instagram">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+    </a>
+    <a class="social-link" href="https://www.youtube.com" target="_blank" title="YouTube">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+    </a>
+    <a class="social-link" href="https://www.facebook.com" target="_blank" title="Facebook">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+    </a>
+  </div>
+</footer>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // ─── CART STATE ───
+  let cart = [];
+
+  function addToCart(name, price) {
+    cart.push({ name, price });
+    renderCart();
+    showToast(`✅ ${name} added!`);
+  }
+
+  function removeFromCart(i) {
+    cart.splice(i, 1);
+    renderCart();
+  }
+
+  function renderCart() {
+    const el = document.getElementById('cartItems');
+    const totalRow = document.getElementById('cartTotalRow');
+    if (cart.length === 0) {
+      el.innerHTML = '<p class="cart-empty">No items yet — browse the menu or select above</p>';
+      totalRow.style.display = 'none';
+      return;
+    }
+    let html = '';
+    let total = 0;
+    cart.forEach((item, i) => {
+      total += item.price;
+      html += `<div class="cart-item">
+        <span class="cart-item-name">${item.name}</span>
+        <span style="display:flex;align-items:center;gap:10px">
+          <span class="cart-item-price">Rs.${item.price}</span>
+          <button class="cart-item-remove" onclick="removeFromCart(${i})" title="Remove">✕</button>
+        </span>
+      </div>`;
+    });
+    el.innerHTML = html;
+    document.getElementById('cartTotal').textContent = `Rs.${total}`;
+    totalRow.style.display = 'flex';
+  }
+
+  function quickAddItem() {
+    const sel = document.getElementById('quickAdd');
+    const val = sel.value;
+    if (!val) return;
+    const [name, price] = val.split('|');
+    addToCart(name, parseInt(price));
+    sel.value = '';
+  }
+
+  // ─── TABS ───
+  function switchTab(cat, btn) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.menu-cat').forEach(c => {
+      if (cat === 'all' || c.dataset.cat === cat) c.classList.add('active');
+      else c.classList.remove('active');
+    });
+  }
+
+  // ─── WHATSAPP ORDER ───
+  function sendToWhatsApp() {
+    const name    = document.getElementById('custName').value.trim();
+    const phone   = document.getElementById('custPhone').value.trim();
+    const address = document.getElementById('custAddress').value.trim();
+    const note    = document.getElementById('custNote').value.trim();
+
+    if (!name) { showToast('⚠️ Please enter your name'); return; }
+    if (!phone) { showToast('⚠️ Please enter your phone number'); return; }
+    if (!address) { showToast('⚠️ Please enter your address'); return; }
+    if (cart.length === 0) { showToast('⚠️ Your cart is empty!'); return; }
+
+    let items = cart.map(i => `  • ${i.name} — Rs.${i.price}`).join('\n');
+    let total = cart.reduce((s, i) => s + i.price, 0);
+
+    let msg = `🍽️ *Hello Foodies! — New Order*\n\n`;
+    msg += `👤 *Name:* ${name}\n`;
+    msg += `📞 *Phone:* ${phone}\n`;
+    msg += `📍 *Address:* ${address}\n\n`;
+    msg += `*Order Items:*\n${items}\n\n`;
+    msg += `💰 *Total: Rs.${total}*\n`;
+    if (note) msg += `\n📝 *Note:* ${note}`;
+    msg += `\n\n_Sent via Hello Foodies website_`;
+
+    const encoded = encodeURIComponent(msg);
+    window.open(`https://wa.me/923122559507?text=${encoded}`, '_blank');
+  }
+
+  // ─── TOAST ───
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  // ─── MOBILE MENU ───
+  function toggleMenu() {
+    const m = document.getElementById('mobileMenu');
+    m.classList.toggle('open');
+  }
+  function closeMenu() {
+    document.getElementById('mobileMenu').classList.remove('open');
+  }
+
+  // ─── SCROLL REVEAL ───
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // ─── NAV SHADOW ON SCROLL ───
+  window.addEventListener('scroll', () => {
+    const nav = document.getElementById('navbar');
+    nav.style.boxShadow = window.scrollY > 20 ? '0 4px 30px rgba(0,0,0,.5)' : 'none';
+  });
+</script>
+</body>
+</html>
